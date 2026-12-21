@@ -43,7 +43,9 @@ export function attachInput(canvas, state, restart) {
     state.pointer = { x, y };
     const zone = zoneAt(state, x, y);
     if (!zone) {
-      if (state.panel) state.panel = null;
+      // clicking the dimmed room closes a close-up; clicking inside its card does not
+      const inCard = x >= 330 && x <= 950 && y >= 104 && y <= 556;
+      if (state.panel && !inCard) state.panel = null;
       return;
     }
     const now = performance.now();
@@ -51,7 +53,7 @@ export function attachInput(canvas, state, restart) {
     else if (zone.kind === 'hud') {
       if (zone.id.startsWith('item:')) clickInventory(state, zone.id.slice(5), now);
       else clickHud(state, zone.id, now, restart);
-    } else clickHotspot(state, zone.id, now);
+    } else clickHotspot(state, zone.id, now, x);
     const after = zoneAt(state, x, y);
     state.hover = after ? after.id : null;
     state.hoverLabel = after ? after.label : '';

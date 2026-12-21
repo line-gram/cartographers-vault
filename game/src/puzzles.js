@@ -96,7 +96,7 @@ function tryDoor(state, now) {
   }
 }
 
-export function clickHotspot(state, id, now = performance.now()) {
+export function clickHotspot(state, id, now = performance.now(), clickX = null) {
   touch(state, now);
   switch (id) {
     case 'rug':
@@ -122,6 +122,11 @@ export function clickHotspot(state, id, now = performance.now()) {
         } else {
           deny(state, 'Locked. A small brass keyhole — the key is somewhere soft and low, perhaps.', now);
         }
+      } else if (!has(state, 'note') && !has(state, 'screwdriver') && clickX !== null && clickX < 518) {
+        // the screwdriver is drawn on the drawer's left, the note on its right
+        give(state, 'screwdriver', now);
+        sfx.pickup();
+        say(state, 'Screwdriver taken. The folded note still waits beside it.', now);
       } else if (!has(state, 'note')) {
         give(state, 'note', now);
         sfx.page();
